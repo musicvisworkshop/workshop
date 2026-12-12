@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Song Is a Place You Can Visit</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="no-song">
+  <header>
+    <div class="title">
+      <span class="name">A song is a place you can visit</span>
+      <span class="sub">a music visualization workshop for the curious, by jackie</span>
+      <div id="viewswitch" class="seg" title="Screen shape: what you see is what you export">
+        <button data-shape="landscape" class="on">Wide</button><button data-shape="portrait">Phone</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section id="left">
+      <div id="stage">
+        <canvas id="view"></canvas><canvas id="view2" hidden></canvas>
+        <div id="emptyhint" hidden><button id="emptyhintbtn" class="link">welcome:)</button><a class="slides-link" href="https://docs.google.com/presentation/d/13Ge2XthectAfO37coFIiH5wdP6UOQTkT/edit?usp=sharing&amp;ouid=114620568100495449209&amp;rtpof=true&amp;sd=true" target="_blank" rel="noopener">follow along with the slides ↗</a></div>
+        <div id="startcard">
+          <button id="startload" class="primary big">Load your song</button>
+          <button id="startdemo" class="link">or use the demo song</button>
+          <a class="slides-link" href="https://docs.google.com/presentation/d/13Ge2XthectAfO37coFIiH5wdP6UOQTkT/edit?usp=sharing&amp;ouid=114620568100495449209&amp;rtpof=true&amp;sd=true" target="_blank" rel="noopener">follow along with the slides ↗</a>
+          <p id="startstatus" class="hint"></p>
+          <input id="startfile" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg" hidden>
+        </div>
+      </div>
+      <div id="songbar">
+        <button id="playbtn" title="Play / pause (Space)"></button>
+        <span id="tnow" class="tm">0:00</span>
+        <canvas id="timeline"></canvas>
+        <span id="tlen" class="tm">0:00</span>
+      </div>
+    </section>
+    <aside id="right">
+      <nav id="tabs"></nav>
+      <div id="panel"></div>
+    </aside>
+  </main>
+
+  <script src="js/util.js"></script>
+  <script src="js/palettes.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/analysis.js"></script>
+  <script src="js/gl.js"></script>
+  <script src="js/shaders.js"></script>
+  <script src="js/modmatrix.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/worlds/constellation.js"></script>
+  <script src="js/build.js"></script>
+  <script src="js/timeline.js"></script>
+  <script src="js/mp4.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
