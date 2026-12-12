@@ -297,11 +297,13 @@ MV.constellation = (function () {
 
   // the live equation, for the panel
   function equation(F, s) {
-    if (!F) return { sym: '', live: '' };
+    if (!F) return { sym: '', live: [] };
     const c = s.con, a = amounts(F, c, s), n = live.layout ? live.layout.dots.filter(p => p.sys === 'M2').length : 36;
     return {
-      sym: 'dotᵢ = c + (R + A·sin(kθᵢ − ωt))·(cos θᵢ, sin θᵢ)      θᵢ = i·2π / n + turn',
-      live: `A = ${(a.A * 0.028 * 0.068).toFixed(4)}   k = ${c.lobes}   n = ${n}   turn = ${a.spin.toFixed(3)}/s   ${live.tracers.length} lights running`,
+      sym: 'dotᵢ = c + (R + A·sin(kθᵢ − ωt))·(cos θᵢ, sin θᵢ)\nθᵢ = i·2π / n + turn',
+      // each value in its own slot, so the line keeps its width while the numbers change
+      live: [['A', (a.A * 0.028 * 0.068).toFixed(4)], ['k', String(c.lobes)], ['n', String(n)],
+        ['turn', (a.spin < 0 ? '−' : '') + Math.abs(a.spin).toFixed(3) + '/s'], ['lights', String(live.tracers.length)]],
     };
   }
 

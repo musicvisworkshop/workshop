@@ -43,6 +43,7 @@ body.no-song #startcard { display: flex; }
 .slides-link { color: var(--accent); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
 .slides-link:hover { color: var(--text); }
 #startcard .slides-link { display: block; margin-top: 10px; }
+.share { margin: 14px 0 0; }
 #emptyhint[hidden], body.no-song #emptyhint { display: none; }
 .seg { display: inline-flex; align-self: center; margin-left: 8px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .seg button { border: none; border-radius: 0; padding: 4px 10px; font-size: 12px; background: transparent; color: var(--dim); }
@@ -59,7 +60,12 @@ body.no-song #view, body.no-song #view2, body.no-song #songbar, body.no-song #ri
 .world span { color: #c9c5d4; font-size: 13px; }
 .eq { border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; margin: 10px 0 12px; font-family: Georgia, serif; }
 .eq .sym { color: #cfcadb; font-style: italic; font-size: 14px; }
-.eq .live { color: var(--accent); font-size: 13px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.eq .live { color: var(--accent); font-size: 13px; margin-top: 4px; font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.eq .live .slot { white-space: nowrap; }
+.eq .sym { white-space: pre-line; }
+.eq .live .slot b { font-weight: normal; display: inline-block; min-width: 6ch; }
+.eq .live .slot-k b, .eq .live .slot-n b, .eq .live .slot-lights b { min-width: 2.5ch; }
+.eq .live .slot-turn b { min-width: 7.5ch; }
 /* Song bar: simple, Apple-style scrubber */
 #songbar { display: flex; align-items: center; gap: 12px; height: 104px; margin: 0 14px 14px; padding: 0 14px;
   border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line);

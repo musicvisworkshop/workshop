@@ -70,7 +70,7 @@ MV.build = (function () {
   const CON = [
     {
       id: 'bg', title: 'Background',
-      teach: 'Mottled paper, or your own photo or video.',
+      teach: '',
       add: 'Lay down the background',
       controls: (h, s) => [h.conPalette(), ...h.media()],
       targets: [],
@@ -101,7 +101,7 @@ MV.build = (function () {
     },
     {
       id: 'rings', title: 'More rings',
-      teach: 'The same ring again, at different sizes and places.',
+      teach: '',
       add: 'Add more rings',
       controls: () => [],
       targets: [['rings', 'run']],
@@ -109,7 +109,7 @@ MV.build = (function () {
     },
     {
       id: 'stars', title: 'Stars and lines',
-      teach: 'Bright stars, and lines of dots joining the rings.',
+      teach: '',
       add: 'Scatter the stars',
       controls: () => [],
       targets: [['dots', 'twinkle']],
@@ -117,7 +117,7 @@ MV.build = (function () {
     },
     {
       id: 'glow', title: 'Glow',
-      teach: 'A soft halo around every dot.',
+      teach: '',
       add: 'Make it glow',
       controls: (h, s) => [h.slider('Glow', s.con, 'glow', 0, 1, 0.01), h.slider('Paper grain', s.con, 'grain', 0, 1, 0.01)],
       targets: [['glow', 'bright']],

@@ -156,7 +156,15 @@ MV.ui = (function () {
   function equationBox() {
     const sym = el('div', { class: 'sym' }), live = el('div', { class: 'live' });
     meters.push({ el: sym, text: () => MV.constellation.equation(app.frame, app.state).sym });
-    meters.push({ el: live, text: () => MV.constellation.equation(app.frame, app.state).live });
+    // the numbers update about 8 times a second, each in a fixed-width slot, so nothing jumps or rewraps
+    const slots = {}; let last = 0;
+    meters.push({ el: live, tick: () => {
+      const now = performance.now(); if (now - last < 120) return; last = now;
+      MV.constellation.equation(app.frame, app.state).live.forEach(([k, v]) => {
+        if (!slots[k]) { slots[k] = el('b'); live.appendChild(el('span', { class: 'slot slot-' + k }, [k + ' = ', slots[k]])); }
+        if (slots[k].textContent !== v) slots[k].textContent = v;
+      });
+    } });
     return el('div', { class: 'eq' }, [sym, live]);
   }
 
@@ -644,8 +652,7 @@ MV.ui = (function () {
     p.appendChild(el('div', { class: 'btns' }, [
       button('Preview', () => app.previewUnfold(), 'primary'),
     ]));
-    if (isCon()) { p.appendChild(el('p', { class: 'note', text: 'In dots n circles the Unfold draws the rest of the constellation, dot by dot, from the center out.' })); }
-    else {
+    if (!isCon()) {
       p.appendChild(el('h3', { class: 'mini-head', text: 'At the Unfold…' }));
       const row = el('div', { class: 'choice' });
       // a drawn line has no second shape to change into, so 'change shape' is left out
@@ -689,15 +696,13 @@ MV.ui = (function () {
     });
     const m = MV.constellation.media;
     return [
-      el('div', { class: 'hint', text: 'Put your own photo or video behind the dots instead of the paper. A video loops along with your song. It stays on your laptop; only your finished video is shared.' }),
       m ? el('div', { class: 'thumbs' }, [el('div', { class: 'thumb' }, [el('img', { src: m.thumb }), el('span', { text: m.kind === 'video' ? '▶' : '' }),
         el('button', { class: 'x', text: '×', onclick: () => { MV.constellation.clearMedia(); refresh(); } })])]) : null,
       el('div', { class: 'btns' }, [button(m ? 'Change it' : 'Add a photo or video', () => file.click(), m ? '' : 'primary'), file]),
       m ? slider('Grain', c, 'photoGrain', 0, 1, 0.01) : null,
       m ? slider('Brightness', c, 'photoBright', 0.15, 1, 0.01) : null,
       m ? slider('Tint toward the palette', c, 'photoTint', 0, 1, 0.01) : null,
-      m ? slider('Soft focus', c, 'photoBlur', 0, 1, 0.01, { hint: 'A little blur keeps the dots easy to see.' }) : null,
-      el('div', { class: 'hint', text: 'Photos: JPG or PNG (iPhone photos: export as JPG first). Videos: MP4 works best; keep it short.' }),
+      m ? slider('Soft focus', c, 'photoBlur', 0, 1, 0.01) : null,
     ];
   }
 
@@ -773,13 +778,13 @@ MV.ui = (function () {
       if (!F || !F.vals) return;
       const src = MV.mod.source(row.src), pr = MV.mod.prop(row.obj, row.prop);
       const raw = src.kind === 'level' ? (F.vals[row.src] || 0) : null;
-      const db = F.vals.db && F.vals.db[row.src] != null ? Math.round(Math.max(-60, F.vals.db[row.src])) + ' dB' : null;
+      const db = F.vals.db && F.vals.db[row.src] != null ? String(Math.round(Math.max(-60, F.vals.db[row.src]))).padStart(3, '\u00a0') + ' dB' : null;   // padded, so the line keeps its width
       const v = MV.mod.meter(row), amt = row.amt, inten = s.intensity;
       const out = (F.mods[row.obj] || {})[row.prop] || 0;
       const name = (SOUND_NAMES[row.src] || row.src).toLowerCase();
       const lines = [];
       lines.push(src.kind === 'level'
-        ? '1. ' + name + ' right now: ' + (db ? db + ' → ' : '') + '<b>' + f2(raw) + '</b> <span>(0 = its quietest, 1 = its loudest in this song)</span>'
+        ? '1. ' + name + ' right now: ' + (db ? db + ' → ' : '') + '<b>' + f2(raw) + '</b><br><span>(0 = quietest, 1 = loudest)</span>'
         : '1. ' + name + ': each one jumps to <b>1.00</b>, then fades out');
       lines.push('2. smoothed: <b>' + f2(v) + '</b>');
       lines.push('3. ' + f2(v) + ' × amount ' + f2(amt) + ' × range ' + f2(pr.range) + ' × intensity ' + f2(inten) + ' = <b>' + sg(out) + '</b>');
@@ -829,7 +834,7 @@ MV.ui = (function () {
           : '<i>y</i> = −' + f2(FL.open) + ' + ' + terms) + '</div>');
       } else if (BASES[key]) {
         const [label, base] = BASES[key], b = base(s);
-        lines.push('4. ' + label + ' = ' + f2(b) + ' ' + sg(out) + ' = <b>' + f2(b + out) + '</b>');
+        lines.push('4. ' + label + ' = ' + f2(b) + ' ' + sg(out) + ' = <b>' + f2(b + out).padStart(5, '\u00a0') + '</b>');
       } else {
         lines.push('4. ' + pr.label.toLowerCase() + ' moves by <b>' + sg(out) + '</b>');
       }
@@ -984,6 +989,10 @@ MV.ui = (function () {
     if (type === null) p.appendChild(el('p', { class: 'note', text: 'This browser can\'t record video. Please use Chrome, Edge or Safari.' }));
     if (app.lastExport) p.appendChild(el('p', { class: 'note', text: 'Saved ' + app.lastExport + '. Find it in your Downloads folder.' +
       (app.exportStruggled ? ' Your laptop struggled a bit, so the video may skip.' : '') }));
+
+    // a shared folder where people can drop their finished videos, if they'd like to share
+    p.appendChild(el('p', { class: 'share' }, [el('a', { class: 'slides-link', href: 'https://drive.google.com/drive/folders/1qDBmxVnb-fnEddWf98adgAK1_d6ZPeds?usp=sharing',
+      target: '_blank', rel: 'noopener', text: 'share your video with the group ↗' })]));
 
     // for later, at home (hidden for now: set SHOW_LATER to true to bring save / load back)
     if (SHOW_LATER) p.appendChild(el('div', { class: 'later' }, [
