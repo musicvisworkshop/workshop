@@ -66,6 +66,28 @@ MV.ui = (function () {
     return el('label', { class: 'toggle' }, [c, el('span', { text: label })]);
   }
 
+  // turn closed shapes (flowers, drawn loops) inside out, so the shape becomes the negative space
+  function invertToggle(layers) {
+    const c = el('input', { type: 'checkbox' });
+    c.checked = layers.length > 0 && layers.every(T => T.invert);
+    c.addEventListener('change', () => {
+      // several layers at once: the sizes fan out so every layer still shows. Paper shapes get biggest at
+      // the back (or the front one would cover the rest); holes get biggest at the front (or the back ones
+      // would be hidden). Unchecking puts their own sizes back.
+      if (layers.length > 1) {
+        if (c.checked) {
+          const paper = layers[0].style === 'petals';      // an inverted flower is paper; an inverted drawn shape is a hole
+          const lo = Math.min(...layers.map(T => T.open));
+          const base = paper ? lo * 0.75 : lo, fan = (paper ? [5, 3.6, 2.5, 1.65, 1.0] : [1.0, 1.5, 2.0, 2.6, 3.3]).slice(-layers.length);
+          layers.forEach((T, k) => { T.openBefore = T.open; T.open = +(base * fan[k]).toFixed(3); });
+        } else layers.forEach(T => { if (T.openBefore != null) { T.open = T.openBefore; delete T.openBefore; } });
+      }
+      layers.forEach(T => { T.invert = c.checked; });
+      refresh();
+    });
+    return el('label', { class: 'toggle' }, [c, el('span', { text: 'invert' })]);
+  }
+
   function button(text, onclick, cls) { return el('button', { class: cls || '', text, onclick }); }
 
   function section(id, title, children, startOpen) {
@@ -216,6 +238,7 @@ MV.ui = (function () {
       if (T.style === 'drawnring') {
         T.draw.forEach((d, n) => { const a = n / N * Math.PI * 2, X = W / 2 + Math.cos(a) * d * H * 0.44, Y = H / 2 - Math.sin(a) * d * H * 0.44; n ? g.lineTo(X, Y) : g.moveTo(X, Y); });
         g.closePath();
+        if (fill && T.invert) g.rect(0, 0, W, H);          // inverted: the shape is a hole in the paper
       } else {
         T.draw.forEach((v, n) => n ? g.lineTo(n / N * W, toY(v)) : g.moveTo(0, toY(v)));
         g.lineTo(W, toY(T.draw[0]));
@@ -229,7 +252,7 @@ MV.ui = (function () {
       g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke();
       if (all) s.layers.slice(1, count).forEach(T => { outline(T, false); g.stroke(); });   // the other layers, faintly
       outline(L, true);
-      g.fillStyle = col; g.globalAlpha = stroke ? 0.35 : 0.85; g.fill(); g.globalAlpha = 1;
+      g.fillStyle = col; g.globalAlpha = stroke ? 0.35 : 0.85; g.fill('evenodd'); g.globalAlpha = 1;
       if (stroke) {
         g.strokeStyle = '#fff'; g.lineWidth = 3; g.lineJoin = g.lineCap = 'round';
         g.beginPath(); stroke.forEach(([x, y], n) => n ? g.lineTo(x * W, y * H) : g.moveTo(x * W, y * H)); g.stroke();
@@ -285,6 +308,8 @@ MV.ui = (function () {
       // everything below changes this layer, or every layer by the same amount
       box.appendChild(choice({ one: 'move this layer', all: 'move all layers' }, () => (s.moveAll ? 'all' : 'one'), v => { s.moveAll = v === 'all'; }));
       box.appendChild(slider('Translucency', L, 'trans', 0, 1, 0.01, { set: (v, old) => linked(i, 'trans', v, old) }));
+      // a closed shape can be turned inside out (with 'move all layers', every closed shape flips)
+      if (L.style === 'drawnring') box.appendChild(invertToggle(s.moveAll ? s.layers.filter(T => T.style === 'drawnring') : [L]));
       // how it moves by itself: three motions for a closed shape, three for a wave, and how fast
       const ring = L.style === 'drawnring', M = S.MOTIONS[ring ? 'ring' : 'wave'];
       box.appendChild(el('div', { class: 'mini-head', text: 'Motion' }));
@@ -438,6 +463,7 @@ MV.ui = (function () {
           n ? g.lineTo(X, Y) : g.moveTo(X, Y);
         }
         g.closePath();
+        if (!L.invert) g.rect(0, 0, W, H);       // normally the flower is a hole in the paper
       } else {
         const sy = H * 0.4 / 0.6;   // 0.6 units of height fit in the box
         for (let n = 0; n <= 200; n++) {
@@ -447,7 +473,7 @@ MV.ui = (function () {
         }
         g.lineTo(W, H); g.lineTo(0, H); g.closePath();
       }
-      g.globalAlpha = 0.85; g.fill(); g.globalAlpha = 1; g.stroke();
+      g.globalAlpha = 0.85; g.fill('evenodd'); g.globalAlpha = 1; g.stroke();
     } });
     return cv;
   }
@@ -536,6 +562,8 @@ MV.ui = (function () {
     box.appendChild(P ? el('div', { class: 'hint preset-fact', text: P.fact })
       : el('div', { class: 'hint', html: '<b>Drag a number</b> left or right. <b>Tap <i>sin</i></b> to change it.' }));
     box.appendChild(shapePlot(i));
+    // a flower can be turned inside out: the flower becomes the paper instead of the hole
+    if (pet) box.appendChild(invertToggle(all ? s.layers.filter(T => T.style === 'petals') : [L]));
     // this layer's own color, and its rotation (on All every layer turns together)
     box.appendChild(layerColors(count));
     box.appendChild(slider('Rotate', L, 'rot', -0.8, 0.8, 0.01, { set: (v, old) => linked(i, 'rot', v, old), fmt: v => Math.round(v * 57.3) + '°' }));
@@ -629,7 +657,7 @@ MV.ui = (function () {
     { id: 'open', label: 'Open up', on: u => u.open > 0 || u.unfurl, set: (u, v) => { u.open = v ? 1 : 0; u.unfurl = v; u.push = v; } },
     { id: 'shift', label: 'Change shape', on: u => u.shift, set: (u, v) => { u.shift = v; } },
     { id: 'burst', label: 'Burst of light', on: u => u.warm, set: (u, v) => { u.warm = v; } },
-    { id: 'wind', label: 'Gust of wind', on: u => u.gust, set: (u, v) => { u.gust = v; } },   // particles puff out and blow sideways
+    { id: 'wind', label: 'Gust of particle wind', on: u => u.gust, set: (u, v) => { u.gust = v; } },   // particles puff out and blow sideways
   ];
   function buildMoment(p) {
     const s = app.state, a = app.analysis;

@@ -100,7 +100,7 @@ in vec2 vUv; out vec4 o;
 uniform vec2 uRes;
 uniform int uLayer;
 uniform int uCount;            // how many layers are built (only built layers cast shadows)
-uniform float uStyle[NL], uStyleB[NL], uMorph[NL];
+uniform float uStyle[NL], uStyleB[NL], uMorph[NL], uInv[NL];   // uInv: a closed shape turned inside out
 uniform float uOpen[NL], uAmps[NL], uWob[NL], uScale[NL], uRot[NL], uDeckle[NL], uPhase[NL], uSeed[NL], uUnfurl[NL];
 uniform vec2 uOff[NL];
 uniform vec3 uTA[NL], uTK[NL], uTP[NL], uTFn[NL];   // the edge equation: 3 terms per layer (a, k, p, ingredient)
@@ -159,7 +159,8 @@ float shapeD(int st, int j, vec2 p, float open, float phase, float unfurl) {
   if (st == 4) {            // drawn closed shape: the paper IS the shape (radius at each angle, turning slowly)
     float th = atan(p.y, p.x) + unfurl * 0.6;
     float v = drawSample(j, th / 6.2832 + phase * 0.01);
-    return open * max(0.05, 1.0 + (v - 1.0) * uAmps[j]) - length(p);
+    float d = open * max(0.05, 1.0 + (v - 1.0) * uAmps[j]) - length(p);
+    return uInv[j] > 0.5 ? -d : d;           // inverted: the shape is cut out of the paper instead
   }
   if (st == 0) {            // waves: paper below the equation's edge, and above a softer copy of it up top
     float yb = -open + edgeSum(j, p.x, phase);
@@ -172,7 +173,7 @@ float shapeD(int st, int j, vec2 p, float open, float phase, float unfurl) {
   // petals: a flower-shaped opening, r = R * (1 + the terms around the circle)
   float r = length(p), th = atan(p.y, p.x);
   float R = open * 0.55 * max(0.05, 1.0 + edgeSum(j, th + unfurl * 0.6, phase * 0.15));
-  return r - R;
+  return uInv[j] > 0.5 ? R - r : r - R;     // inverted: the flower itself is paper, the rest is open
 }
 
 vec2 toLocal(int j, vec2 w) {

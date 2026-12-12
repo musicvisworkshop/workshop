@@ -329,7 +329,7 @@ MV.scene = (function () {
       const turnA = ringL ? (live.turn[i] += dt * (L.turn || 0) * 0.8) : 0;
       const u = uf.layers[i];
       return {
-        style: STYLES.indexOf(L.style), styleB: STYLES.indexOf(L.styleB), draw: L.draw, trans: U.clamp(L.trans || 0, 0, 1),
+        style: STYLES.indexOf(L.style), styleB: STYLES.indexOf(L.styleB), inv: L.invert ? 1 : 0, draw: L.draw, trans: U.clamp(L.trans || 0, 0, 1),
         morph: s.unfold.shift ? u : 0,
         open: Math.max(0.05, L.open * (1 + get('open')) + u * 0.45 * s.unfold.open * L.open),
         // the equation: three terms (unused ones are 0); 'depth' from the music scales every height

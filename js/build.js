@@ -27,7 +27,7 @@ MV.build = (function () {
     {
       id: 'lights', title: 'Lights',
       teach: '',
-      add: 'Hang the lights',
+      add: 'Add the lights',
       controls: (h, s) => [h.slider('Depth forward', s.lights[0], 'depth', 0, 4.9, 0.01, { fmt: v => 'behind layer ' + Math.min(5, Math.floor(v) + 2) }),
         h.slider('Left / right', s.lights[0], 'x', -1.5, 1.5, 0.01, { fmt: v => (v > 0 ? '+' : '') + v.toFixed(2) }),
         h.slider('Up / down', s.lights[0], 'y', -1, 1, 0.01, { fmt: v => (v > 0 ? '+' : '') + v.toFixed(2) }),

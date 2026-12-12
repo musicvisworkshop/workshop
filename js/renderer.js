@@ -140,7 +140,7 @@ MV.renderer = (function () {
     const arr = k => L.map(l => l[k]);
     const uni = {
       uRes: res,
-      uStyle: arr('style'), uStyleB: arr('styleB'), uMorph: arr('morph'),
+      uStyle: arr('style'), uStyleB: arr('styleB'), uMorph: arr('morph'), uInv: arr('inv'),
       uOpen: arr('open'), uSee: arr('trans'), uRipple: new Float32Array(L.flatMap(l => l.ripple || [0, 0])), uAmps: arr('amps'), uWob: arr('wobble'), uScale: arr('scale'),
       uRot: arr('rot'), uDeckle: arr('deckle'), uPhase: arr('phase'), uSeed: arr('seed'), uUnfurl: arr('unfurl'),
       uOff: new Float32Array(L.flatMap(l => [l.x, l.y])),
